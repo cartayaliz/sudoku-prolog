@@ -65,6 +65,16 @@ reemplazar([Fila|Resto], FilaIdx, Columna, Valor, [Fila|NuevoResto]) :-
     NFila is FilaIdx - 1,
     reemplazar(Resto, NFila, Columna, Valor, NuevoResto).
 
+% ============================================
+% resolver_puro/2: Solucionador por backtracking
+% ============================================
+% Este predicado recibe un tablero con ceros y devuelve el tablero resuelto.
+% Estrategia: busca la primera celda vacía, prueba valores del 1 al 4,
+% verifica si son válidos con jugada_valida/4, los coloca con reemplazar/5
+% y sigue recursivamente. Si en algún momento no hay valores válidos,
+% Prolog retrocede automáticamente (backtracking) y prueba otra combinación.
+% Termina cuando no encuentra más ceros en el tabero, es decir, cuando el tablero está resuelto.
+% ============================================
 resolver_puro(Tablero, Tablero) :-
     \+ hay_ceros(Tablero).
 resolver_puro(Tablero, TableroResuelto) :-
