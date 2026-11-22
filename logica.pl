@@ -13,21 +13,19 @@ imprimir_fila([Cabeza | Cola]):-
     ),
     imprimir_fila(Cola).
 
-
 imprimir_tablero([]) :- nl.
 imprimir_tablero([Fila | Resto]):-
     imprimir_fila(Fila),
     imprimir_tablero(Resto).
 
-
 fila_valida(Tablero, Fila, Valor):-
     nth1(Fila, Tablero, FilaLista),
-    \+ member(Valor, FilaLista).
-    
- columna_valida(Tablero, Columna, Valor):-
+    \+ member(Valor, FilaLista).   
+
+columna_valida(Tablero, Columna, Valor):-
     maplist(nth1(Columna), Tablero, ColumnaLista),
-    \+ member(Valor, ColumnaLista).
-       
+    \+ member(Valor, ColumnaLista). 
+
 cuadrante_valido(Tablero, Fila, Columna, Valor):-
     Fila_inicio is ((Fila -1) // 2)* 2 + 1,
     Columna_inicio is ((Columna -1) // 2 ) * 2 + 1,
@@ -40,7 +38,39 @@ cuadrante_valido(Tablero, Fila, Columna, Valor):-
          nth1(C, FilaActual, Celda)),
         CeldasCuadrante),
     \+ member(Valor, CeldasCuadrante).
+
 jugada_valida(Tablero, Fila, Columna, Valor):-
     fila_valida(Tablero, Fila, Valor),
     columna_valida(Tablero, Columna, Valor),
     cuadrante_valido(Tablero, Fila, Columna, Valor).
+
+hay_ceros(Tablero) :-
+    member(Fila, Tablero),
+    member(0, Fila).
+
+buscar_celda_vacia(Tablero, Fila, Col) :-
+    nth1(Fila, Tablero, FilaLista),
+    nth1(Col, FilaLista, 0).
+
+reemplazar_en_fila([_|Cola], 1, Valor, [Valor|Cola]).
+reemplazar_en_fila([Cabeza|Cola], Col, Valor, [Cabeza|NuevaCola]) :-
+    Col > 1,
+    Col1 is Col - 1,
+    reemplazar_en_fila(Cola, Col1, Valor, NuevaCola).
+    
+reemplazar([Fila|Resto], 1, Columna, Valor, [NuevaFila|Resto]) :-
+    reemplazar_en_fila(Fila, Columna, Valor, NuevaFila).
+reemplazar([Fila|Resto], FilaIdx, Columna, Valor, [Fila|NuevoResto]) :-
+    FilaIdx > 1,
+    NFila is FilaIdx - 1,
+    reemplazar(Resto, NFila, Columna, Valor, NuevoResto).
+
+resolver_puro(Tablero, Tablero) :-
+    \+ hay_ceros(Tablero).
+resolver_puro(Tablero, TableroResuelto) :-
+    hay_ceros(Tablero),
+    buscar_celda_vacia(Tablero, Fila, Col),
+    between(1, 4, Valor),
+    jugada_valida(Tablero, Fila, Col, Valor),
+    reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
+    resolver_puro(NuevoTablero, TableroResuelto).
