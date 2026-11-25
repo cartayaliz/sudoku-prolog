@@ -27,10 +27,12 @@ columna_valida(Tablero, Columna, Valor):-
     \+ member(Valor, ColumnaLista). 
 
 cuadrante_valido(Tablero, Fila, Columna, Valor):-
-    Fila_inicio is ((Fila -1) // 2)* 2 + 1,
-    Columna_inicio is ((Columna -1) // 2 ) * 2 + 1,
-    Fila_fin is Fila_inicio + 1,
-    Columna_fin is Columna_inicio +1,
+    length(Tablero, N),
+    B is round(sqrt(N)),
+    Fila_inicio is ((Fila -1) // B)* B + 1,
+    Columna_inicio is ((Columna -1) // B ) * B + 1,
+    Fila_fin is Fila_inicio + B - 1,
+    Columna_fin is Columna_inicio + B - 1,
     findall(Celda,
         (between(Fila_inicio, Fila_fin, F),
          between(Columna_inicio, Columna_fin, C),
@@ -66,7 +68,7 @@ reemplazar([Fila|Resto], FilaIdx, Columna, Valor, [Fila|NuevoResto]) :-
     reemplazar(Resto, NFila, Columna, Valor, NuevoResto).
 
 % ============================================
-% resolver_puro/2: Solucionador por backtracking
+% resolver_puro/2: Solucionador 4x4 por backtracking
 % ============================================
 % Este predicado recibe un tablero con ceros y devuelve el tablero resuelto.
 % Estrategia: busca la primera celda vacía, prueba valores del 1 al 4,
