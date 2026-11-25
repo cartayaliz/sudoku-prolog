@@ -2,6 +2,7 @@
 % logica.pl - Lógica de validación de Sudoku
 % ============================================
 :- consult('tests.pl').
+:- use_module(library(clpfd)).
 
 % Caso base, lista vacía
 imprimir_fila([]) :- nl.
@@ -26,6 +27,11 @@ columna_valida(Tablero, Columna, Valor):-
     maplist(nth1(Columna), Tablero, ColumnaLista),
     \+ member(Valor, ColumnaLista). 
 
+% ============================================
+% cuadrante_valido/4: valida el bloque de una celda.
+% Funciona para tableros 4x4 (bloques 2x2) y 9x9 (bloques 3x3)
+% porque el tamano del bloque se calcula como sqrt(N).
+% ============================================
 cuadrante_valido(Tablero, Fila, Columna, Valor):-
     length(Tablero, N),
     B is round(sqrt(N)),
@@ -86,3 +92,14 @@ resolver_puro(Tablero, TableroResuelto) :-
     jugada_valida(Tablero, Fila, Col, Valor),
     reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
     resolver_puro(NuevoTablero, TableroResuelto).
+
+% ================================================
+% resolver_clpfd/2: Solucionador 9x9
+% ================================================
+resolver_clpfd(Tablero, TableroResuelto) :-
+    append(Tablero, Vars),
+    Vars ins 1..9,
+    maplist(all_distinct, Tablero),
+    label(Vars),
+    TableroResuelto = Tablero.
+    
