@@ -9,7 +9,7 @@ imprimir_fila([]) :- nl.
 imprimir_fila([Cabeza | Cola]):-
     (
         Cabeza == 0
-        -> write(' '), write(*), write(' ')
+        -> write(' '),write('*'),  write(' ')
         ;  write(' '), write(Cabeza), write(' ')
     ),
     imprimir_fila(Cola).
@@ -92,14 +92,64 @@ resolver_puro(Tablero, TableroResuelto) :-
     jugada_valida(Tablero, Fila, Col, Valor),
     reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
     resolver_puro(NuevoTablero, TableroResuelto).
+    
 
+extraer_primera_columna([], [], []). % Caso base
+extraer_primera_columna([[Cabeza|RestoFila]|RestoFilas], [Cabeza|Col], [RestoFila|RestoFilasSinCol]) :-
+    extraer_primera_columna(RestoFilas, Col, RestoFilasSinCol).
+
+transponer([], []).
+transponer([[]|_], []) :- !.
+transponer(Tablero, [Col|Resto]) :-
+    extraer_primera_columna(Tablero, Col, RestoFilas),
+    transponer(RestoFilas, Resto).
+
+columnas_distintas(Tablero):-
+     transponer(Tablero, Columnas),
+    maplist(all_distinct, Columnas).
+
+
+bloques_distintos([]).
+bloques_distintos([]).
+bloques_distintos([F1, F2, F3 | Resto]) :-  
+    % Primer bloque (columnas 1-3)
+    length(Bloque1_F1, 3), append(Bloque1_F1, Resto_F1, F1),
+    length(Bloque1_F2, 3), append(Bloque1_F2, Resto_F2, F2),
+    length(Bloque1_F3, 3), append(Bloque1_F3, Resto_F3, F3),
+    append([Bloque1_F1, Bloque1_F2, Bloque1_F3], Bloque1), 
+    all_distinct(Bloque1), 
+    
+    % Segundo bloque (columnas 4-6)
+    length(Bloque2_F1, 3), append(Bloque2_F1, Bloque3_F1, Resto_F1),
+    length(Bloque2_F2, 3), append(Bloque2_F2, Bloque3_F2, Resto_F2),
+    length(Bloque2_F3, 3), append(Bloque2_F3, Bloque3_F3, Resto_F3),
+    append([Bloque2_F1, Bloque2_F2, Bloque2_F3], Bloque2),
+    all_distinct(Bloque2),
+    
+    % Tercer bloque (columnas 7-9)
+    append([Bloque3_F1, Bloque3_F2, Bloque3_F3], Bloque3),
+    all_distinct(Bloque3),
+    
+    % Llamada recursiva con las siguientes 3 filas
+    bloques_distintos(Resto).
+    
+convertir_celda(0, _). 
+convertir_celda(N, N) :- N \= 0.
+
+convertir_ceros([], []).
+convertir_ceros([Fila|Resto], [NuevaFila|NuevoResto]) :-
+    maplist(convertir_celda, Fila, NuevaFila),
+    convertir_ceros(Resto, NuevoResto).
 % ================================================
 % resolver_clpfd/2: Solucionador 9x9
 % ================================================
 resolver_clpfd(Tablero, TableroResuelto) :-
-    append(Tablero, Vars),
+    convertir_ceros(Tablero, TableroVariables),
+    append(TableroVariables, Vars),
     Vars ins 1..9,
-    maplist(all_distinct, Tablero),
-    label(Vars),
-    TableroResuelto = Tablero.
+    maplist(all_distinct, TableroVariables),
+    columnas_distintas(TableroVariables),
+    bloques_distintos(TableroVariables),
+     labeling([ff], Vars),
+    TableroResuelto = TableroVariables.
     
