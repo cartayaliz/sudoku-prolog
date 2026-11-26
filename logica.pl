@@ -153,3 +153,46 @@ resolver_clpfd(Tablero, TableroResuelto) :-
      labeling([ff], Vars),
     TableroResuelto = TableroVariables.
     
+candidatos(Tablero, Fila, Col, Lista) :-
+    %  Asegurarnos de que la celda está vacía (es un 0)
+    nth1(Fila, Tablero, FilaActual),
+    nth1(Col, FilaActual, 0),
+    
+    % Encontrar todos los valores que pasan la validación
+    findall(Valor,
+            (between(1, 9, Valor),
+             jugada_valida(Tablero, Fila, Col, Valor)),
+            Lista).
+
+aplicar_pista(Tablero, NuevoTablero) :-
+    nth1(Fila, Tablero, FilaActual),
+    nth1(Col, FilaActual, 0),                % La celda está vacía
+    candidatos(Tablero, Fila, Col, Lista),   % Obtenemos la lista de candidatos
+    length(Lista, 1),                        % Verificamos que tenga longitud 1
+    Lista = [Valor],                         % Extraemos el valor 
+    reemplazar(Tablero, Fila, Col, Valor, NuevoTablero).
+
+auto_completar(Tablero, TableroFinal) :-
+    (   aplicar_pista(Tablero, NuevoTablero)  % Si encuentra una pista
+    ->  auto_completar(NuevoTablero, TableroFinal) % sigue buscando
+    ;   TableroFinal = Tablero               % Si ya no hay pistas, termina
+    ).
+
+
+medir_tiempo(T4, T9):-
+    get_time(Inicio4),
+    resolver_puro(T4, _),
+    get_time(Fin4),
+    Tiempo4 is Fin4 - Inicio4,
+    write('Tiempo resolver_puro (4x4): '), write(Tiempo4), write(' segundos'), nl,
+
+    get_time(Inicio9),
+    resolver_clpfd(T9, _),
+    get_time(Fin9),
+    Tiempo9 is Fin9 - Inicio9,
+    write('Tiempo resolver_clpfd (9x9): '), write(Tiempo9), write(' segundos'), nl.
+
+
+    
+    
+    
