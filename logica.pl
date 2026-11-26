@@ -1,7 +1,7 @@
 % ============================================
 % logica.pl - Lógica de validación de Sudoku
 % ============================================
-:- consult('tests.pl').
+% :- consult('tests.pl').
 :- use_module(library(clpfd)).
 
 % Caso base, lista vacía
@@ -110,7 +110,6 @@ columnas_distintas(Tablero):-
 
 
 bloques_distintos([]).
-bloques_distintos([]).
 bloques_distintos([F1, F2, F3 | Resto]) :-  
     % Primer bloque (columnas 1-3)
     length(Bloque1_F1, 3), append(Bloque1_F1, Resto_F1, F1),
@@ -192,7 +191,54 @@ medir_tiempo(T4, T9):-
     Tiempo9 is Fin9 - Inicio9,
     write('Tiempo resolver_clpfd (9x9): '), write(Tiempo9), write(' segundos'), nl.
 
+pedir_jugada(_Tablero, Fila, Col, Valor) :-
+    write('Ingresa fila (1-9): '), read(Fila),
+    write('Ingresa columna (1-9): '), read(Col),
+    write('Ingresa valor (1-9): '), read(Valor).
 
+mostrar_tiempo(TiempoInicio) :-
+    get_time(TiempoFin),
+    TiempoTotal is TiempoFin - TiempoInicio,
+    format('Tiempo transcurrido: ~2f segundos~n', [TiempoTotal]).
+jugar(estado(Tablero,TableroSolucion, Errores, TiempoInicio)):-
+    %  Imprimir el tablero
+    imprimir_tablero(Tablero),
+    % Mostrar cuántos errores quedan
+    write('Errores restantes: '), write(Errores), nl,
+    %  Comprobar si el juego terminó (victoria o derrota)
+    ( \+ hay_ceros(Tablero)
+    ->  write('¡Felicidades, has resuelto el Sudoku!'), nl,
+        mostrar_tiempo(TiempoInicio)
+    ;   Errores =< 0
+    ->  write('¡Juego terminado! Te has quedado sin errores.'), nl
+    ;   %  Si el juego sigue, pedir la jugada
+        pedir_jugada(Tablero, Fila, Col, Valor),
+        %  Validar y actualizar
+        % Si la celda ya tiene un número, no se puede cambiar
+    nth1(Fila, Tablero, FilaLista),
+    nth1(Col, FilaLista, CeldaActual),
+    (   CeldaActual \= 0
+    ->  write('Esa celda ya está ocupada.'), nl,
+       jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
+    ;   % Comprobar si el valor es el correcto según el tablero solución
+        nth1(Fila,TableroSolucion, FilaSol),
+        nth1(Col, FilaSol, ValorCorrecto),
+        (   Valor == ValorCorrecto
+        ->  write('¡Correcto!'), nl,
+            reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
+            jugar(estado(NuevoTablero,TableroSolucion, Errores, TiempoInicio))
+        ;   write('Incorrecto. Pierdes un error.'), nl,
+            NuevosErrores is Errores - 1,
+            jugar(estado(Tablero, TableroSolucion, NuevosErrores, TiempoInicio))
+        )
+    )
+    ).
+
+iniciar_juego :-
+    tablero_9x9_facil(T),
+    resolver_clpfd(T,TableroSolucion), 
+    get_time(Tiempo),
+    jugar(estado(T, TableroSolucion, 3,Tiempo)).
     
     
     
