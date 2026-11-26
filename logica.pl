@@ -193,9 +193,15 @@ medir_tiempo(T4, T9):-
     write('Tiempo resolver_clpfd (9x9): '), write(Tiempo9), write(' segundos'), nl.
 
 pedir_jugada(_Tablero, Fila, Col, Valor) :-
-    write('Ingresa fila (1-9): '), read(Fila),
-    write('Ingresa columna (1-9): '), read(Col),
-    write('Ingresa valor (1-9): '), read(Valor).
+    write('Ingresa fila (1-9): '), flush_output,
+    read_line_to_string(current_input, S1),
+    ( number_string(Fila, S1) -> true ; Fila = -1 ),
+    write('Ingresa columna (1-9): '), flush_output,
+    read_line_to_string(current_input, S2),
+    ( number_string(Col, S2) -> true ; Col = -1 ),
+    write('Ingresa valor (1-9): '), flush_output,
+    read_line_to_string(current_input, S3),
+    ( number_string(Valor, S3) -> true ; Valor = -1 ).
 rango_valido_9(Fila, Col, Valor) :-
     integer(Fila), between(1, 9, Fila),
     integer(Col), between(1, 9, Col),
