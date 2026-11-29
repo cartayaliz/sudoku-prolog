@@ -69,3 +69,8 @@ explicar_jugada(Tablero, Fila, Columna, Valor):-
     -> nl, write('El número elegido ya se encuentra en ese cuadrante'), nl
     ;  nl, write('Jugada inválida por otras razones'), nl
     ).
+
+limpiar_pantalla :-
+    nl, nl, nl, nl, nl, nl, nl, nl, nl, nl,
+    nl, nl, nl, nl, nl, nl, nl, nl, nl, nl,
+    nl, nl, nl, nl, nl, nl, nl, nl, nl, nl.

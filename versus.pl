@@ -19,7 +19,8 @@ partida(T1, T2, TableroSolucion, TiempoInicio, Err1, Err2, Turno):-
     ->  nl, write('Jugador 2 se quedó sin vidas. ¡Gana el JUGADOR 1!'), nl
     
     ;   Turno == 1
-    ->  nl, write('--- TURNO DEL JUGADOR 1 ---'), nl,
+    ->  limpiar_pantalla,
+        nl, write('--- TURNO DEL JUGADOR 1 ---'), nl,
         imprimir_tablero(T1),
         write('Vidas: '), write(Err1), nl,
         pedir_jugada(T1, Fila, Col, Valor),
@@ -46,7 +47,8 @@ partida(T1, T2, TableroSolucion, TiempoInicio, Err1, Err2, Turno):-
         )
 
     ;   Turno == 2
-    ->  nl, write('--- TURNO DEL JUGADOR 2 ---'), nl,
+    ->  limpiar_pantalla,
+        nl, write('--- TURNO DEL JUGADOR 2 ---'), nl,
         imprimir_tablero(T2),
         write('Vidas: '), write(Err2), nl,
         pedir_jugada(T2, Fila, Col, Valor),

@@ -1,5 +1,6 @@
 :- consult('logica.pl').
 :- consult('interfaz.pl').
+:- encoding(utf8).
 
 
 jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):- 

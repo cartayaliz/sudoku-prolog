@@ -1,7 +1,7 @@
 % ============================================
 % sudoku.pl - Archivo principal del proyecto
 % ============================================
-
+:- encoding(utf8).
 :- consult('logica.pl').
 :- consult('interfaz.pl').
 :- consult('tutor.pl').
