@@ -3,6 +3,8 @@
 % ============================================
 
 :- consult('logica.pl').
+:- consult('interfaz.pl').
+:- consult('tutor.pl').
 
 % Punto de entrada del programa
 iniciar :-

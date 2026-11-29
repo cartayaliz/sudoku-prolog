@@ -1,0 +1,71 @@
+:- encoding(utf8).
+:- consult('logica.pl').
+
+% Calcula el tamaño del tablero y del subcuadrante.
+imprimir_tablero(Tablero) :-
+    nl,                                         % Salto de línea inicial para separar en consola.
+    length(Tablero, N),                         % N = cantidad de filas/columnas (4 en 4x4, 9 en 9x9).
+    TamBloque is integer(sqrt(N)),              % Tamaño del bloque interno (2 en 4x4, 3 en 9x9).
+    imprimir_filas(Tablero, 1, TamBloque, N).   % Inicia el recorrido desde la fila 1.
+
+% Caso base: cuando no quedan más filas por imprimir, termina.
+imprimir_filas([], _, _, _).
+
+% Recorre una fila (NFila) y decide si toca dibujar una línea horizontal debajo.
+imprimir_filas([Fila | Resto], NFila, TamBloque, N) :-
+    imprimir_fila(Fila, 1, TamBloque, N),       % Imprime todos los valores de esta fila (desde col 1).
+    (   0 is NFila mod TamBloque, NFila < N     % ¿Terminó un bloque vertical y no es la última fila?
+    ->  imprimir_linea(1, TamBloque, N), nl     % Dibuja el separador horizontal (ej. ------+------).
+    ;   true                                    % Si no toca separador, no hace nada extra.
+    ),
+    SiguienteFila is NFila + 1,                 % Avanza al índice de la siguiente fila.
+    imprimir_filas(Resto, SiguienteFila, TamBloque, N).
+
+% Caso base de fila: cuando se terminan las celdas de la fila, hace salto de línea.
+imprimir_fila([], _, _, _) :- nl.
+
+% Imprime cada celda y agrega '|' al cerrar un bloque horizontal.
+imprimir_fila([Cabeza | Cola], NCol, TamBloque, N) :-
+    ( Cabeza == 0 -> write(' * ') ; write(' '), write(Cabeza), write(' ') ), % 0 se muestra como '*'.
+    ( 0 is NCol mod TamBloque, NCol < N -> write('|') ; true ), % Separador vertical cada TamBloque cols.
+    SiguienteCol is NCol + 1,                   % Avanza a la siguiente columna.
+    imprimir_fila(Cola, SiguienteCol, TamBloque, N).
+
+% Caso base de línea horizontal: si NCol supera N, corta con cut (!) para no retroceder.
+imprimir_linea(NCol, _, N) :- NCol > N, !.
+
+% Dibuja un tramo ('---') por columna y '+' al cerrar cada bloque.
+imprimir_linea(NCol, TamBloque, N) :-
+    write('---'),                                % Cada celda ocupa 3 caracteres de ancho.
+    ( 0 is NCol mod TamBloque, NCol < N -> write('+') ; true ), % Cruce de cuadrícula entre bloques.
+    SiguienteCol is NCol + 1,
+    imprimir_linea(SiguienteCol, TamBloque, N).
+
+mostrar_menu :-
+    nl,
+    write('--- Menu ---'), nl,
+    write('1. Colocar número'), nl,
+    write('2. Pedir pista'), nl,
+    write('3. Salir'), nl,
+    write('Elige una opción (1-3): ').
+
+pedir_jugada(_Tablero, Fila, Col, Valor) :-
+    write('Ingresa fila (1-9): '), flush_output,
+    read_line_to_string(current_input, S1),
+    ( number_string(Fila, S1) -> true ; Fila = -1 ),
+    write('Ingresa columna (1-9): '), flush_output,
+    read_line_to_string(current_input, S2),
+    ( number_string(Col, S2) -> true ; Col = -1 ),
+    write('Ingresa valor (1-9): '), flush_output,
+    read_line_to_string(current_input, S3),
+    ( number_string(Valor, S3) -> true ; Valor = -1 ).
+
+explicar_jugada(Tablero, Fila, Columna, Valor):-
+    (   \+ fila_valida(Tablero, Fila, Valor)
+    -> nl, write('El número elegido ya se encuentra en esa fila'), nl
+    ;   \+ columna_valida(Tablero, Columna, Valor)
+    -> nl,  write('El número elegido ya se encuentra en esa columna'), nl
+    ;   \+ cuadrante_valido(Tablero, Fila, Columna, Valor)
+    -> nl, write('El número elegido ya se encuentra en ese cuadrante'), nl
+    ;  nl, write('Jugada inválida por otras razones'), nl
+    ).

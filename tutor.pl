@@ -1,0 +1,69 @@
+:- consult('logica.pl').
+:- consult('interfaz.pl').
+
+
+jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):- 
+    %  Imprimir el tablero
+    imprimir_tablero(Tablero), nl,
+    % Mostrar cuántos errores quedan
+    write('Vidas restantes: '), write(Errores), nl,
+    %  Comprobar si el juego terminó (victoria o derrota)
+    (   \+ hay_ceros(Tablero)
+    -> nl, write('¡Felicidades, has resuelto el Sudoku!'), nl,
+        mostrar_tiempo(TiempoInicio)
+    ;   Errores =< 0
+    ->  nl, write('¡Juego terminado! Te has quedado sin vidas.'), nl
+    ;   %  Si el juego sigue, pedir la jugada
+        mostrar_menu,
+        read_line_to_string(current_input, SOpcion),
+        (   number_string(Opcion, SOpcion) 
+        ->  true 
+        ;   Opcion = -1 
+        ),
+        (   Opcion == 3
+        ->  write('Partida finalizada por el usuario.'), nl,
+            mostrar_tiempo(TiempoInicio)
+        ;   Opcion == 2
+        ->  (   aplicar_pista(Tablero, NuevoTablero)
+            ->  nl, write('Pista aplicada!'), nl,
+                jugar(estado(NuevoTablero, TableroSolucion, Errores, TiempoInicio))
+            ;   nl, write('No hay celdas con un unico candidato disponible en este momento.'), nl,
+                jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
+            )
+        ;   Opcion == 1
+        ->  pedir_jugada(Tablero, Fila, Col, Valor),
+            % Validar
+            (   \+ rango_valido_9(Fila, Col, Valor)
+            ->  nl, write('Entrada invalida. Fila, columna y valor deben ser enteros entre 1 y 9.'), nl,
+                jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
+            ;   % Si la celda ya tiene un número, no se puede cambiar
+                nth1(Fila, Tablero, FilaLista),
+                nth1(Col, FilaLista, CeldaActual),
+                (   CeldaActual \= 0
+                ->  nl,write('Esa celda ya está ocupada.'), nl,
+                    jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
+                ;   % Comprobar si el valor es el correcto según el tablero solución
+                    nth1(Fila, TableroSolucion, FilaSol),
+                    nth1(Col, FilaSol, ValorCorrecto),
+                    (   Valor == ValorCorrecto
+                    ->  nl, write('¡Correcto!'), nl,
+                        reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
+                        jugar(estado(NuevoTablero, TableroSolucion, Errores, TiempoInicio))
+                    ;  nl, write('Incorrecto. Pierdes una vida.'), nl,
+                        explicar_jugada(Tablero, Fila, Col, Valor), nl,
+                        NuevosErrores is Errores - 1,
+                        jugar(estado(Tablero, TableroSolucion, NuevosErrores, TiempoInicio))
+                    )
+                )
+            )
+        ;  nl, write('Opcion invalida.'), nl,
+            jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
+        )
+    ).
+
+iniciar_juego :-
+    tablero_9x9_facil(T),
+    resolver_clpfd(T,TableroSolucion), 
+    get_time(Tiempo),
+    jugar(estado(T, TableroSolucion, 3,Tiempo)).
+    
