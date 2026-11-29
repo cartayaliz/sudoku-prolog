@@ -240,63 +240,79 @@ mostrar_tiempo(TiempoInicio) :-
 mostrar_menu :-
     nl,
     write('--- Menu ---'), nl,
-    write('1. Colocar numero'), nl,
+    write('1. Colocar número'), nl,
     write('2. Pedir pista'), nl,
     write('3. Salir'), nl,
     write('Elige una opción (1-3): ').
 
-jugar(estado(Tablero,TableroSolucion, Errores, TiempoInicio)):-
+explicar_jugada(Tablero, Fila, Columna, Valor):-
+    (   \+ fila_valida(Tablero, Fila, Valor)
+    -> nl, write('El número elegido ya se encuentra en esa fila'), nl
+    ;   \+ columna_valida(Tablero, Columna, Valor)
+    -> nl,  write('El número elegido ya se encuentra en esa columna'), nl
+    ;   \+ cuadrante_valido(Tablero, Fila, Columna, Valor)
+    -> nl, write('El número elegido ya se encuentra en ese cuadrante'), nl
+    ;  nl, write('Jugada inválida por otras razones'), nl
+    ).
+
+
+jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):- 
     %  Imprimir el tablero
     imprimir_tablero(Tablero), nl,
     % Mostrar cuántos errores quedan
-    write('Errores restantes: '), write(Errores), nl,
+    write('Vidas restantes: '), write(Errores), nl,
     %  Comprobar si el juego terminó (victoria o derrota)
-    ( \+ hay_ceros(Tablero)
-    ->  write('¡Felicidades, has resuelto el Sudoku!'), nl,
+    (   \+ hay_ceros(Tablero)
+    -> nl, write('¡Felicidades, has resuelto el Sudoku!'), nl,
         mostrar_tiempo(TiempoInicio)
     ;   Errores =< 0
-    ->  write('¡Juego terminado! Te has quedado sin errores.'), nl
+    ->  nl, write('¡Juego terminado! Te has quedado sin vidas.'), nl
     ;   %  Si el juego sigue, pedir la jugada
         mostrar_menu,
         read_line_to_string(current_input, SOpcion),
-        ( number_string(Opcion, SOpcion) -> true ; Opcion = -1 ),
-        (Opcion == 3
+        (   number_string(Opcion, SOpcion) 
+        ->  true 
+        ;   Opcion = -1 
+        ),
+        (   Opcion == 3
         ->  write('Partida finalizada por el usuario.'), nl,
             mostrar_tiempo(TiempoInicio)
-        ; Opcion == 2
-        ->    (   aplicar_pista(Tablero, NuevoTablero)
-            ->  write('Pista aplicada!'), nl,
+        ;   Opcion == 2
+        ->  (   aplicar_pista(Tablero, NuevoTablero)
+            ->  nl, write('Pista aplicada!'), nl,
                 jugar(estado(NuevoTablero, TableroSolucion, Errores, TiempoInicio))
-            ;   write('No hay celdas con un unico candidato disponible en este momento.'), nl,
+            ;   nl, write('No hay celdas con un unico candidato disponible en este momento.'), nl,
                 jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
             )
-        ;  Opcion == 1
-        -> pedir_jugada(Tablero, Fila, Col, Valor),
-                % Validar
+        ;   Opcion == 1
+        ->  pedir_jugada(Tablero, Fila, Col, Valor),
+            % Validar
             (   \+ rango_valido_9(Fila, Col, Valor)
-            ->  write('Entrada invalida. Fila, columna y valor deben ser enteros entre 1 y 9.'), nl,
+            ->  nl, write('Entrada invalida. Fila, columna y valor deben ser enteros entre 1 y 9.'), nl,
                 jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
-                % Si la celda ya tiene un número, no se puede cambiar
-            ;   nth1(Fila, Tablero, FilaLista),
+            ;   % Si la celda ya tiene un número, no se puede cambiar
+                nth1(Fila, Tablero, FilaLista),
                 nth1(Col, FilaLista, CeldaActual),
                 (   CeldaActual \= 0
-                ->  write('Esa celda ya está ocupada.'), nl,
-                jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
+                ->  nl,write('Esa celda ya está ocupada.'), nl,
+                    jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
                 ;   % Comprobar si el valor es el correcto según el tablero solución
-                    nth1(Fila,TableroSolucion, FilaSol),
+                    nth1(Fila, TableroSolucion, FilaSol),
                     nth1(Col, FilaSol, ValorCorrecto),
                     (   Valor == ValorCorrecto
-                    ->  write('¡Correcto!'), nl,
+                    ->  nl, write('¡Correcto!'), nl,
                         reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
-                        jugar(estado(NuevoTablero,TableroSolucion, Errores, TiempoInicio))
-                    ;   write('Incorrecto. Pierdes un error.'), nl,
+                        jugar(estado(NuevoTablero, TableroSolucion, Errores, TiempoInicio))
+                    ;  nl, write('Incorrecto. Pierdes una vida.'), nl,
+                        explicar_jugada(Tablero, Fila, Col, Valor), nl,
                         NuevosErrores is Errores - 1,
                         jugar(estado(Tablero, TableroSolucion, NuevosErrores, TiempoInicio))
                     )
                 )
             )
+        ;  nl, write('Opcion invalida.'), nl,
+            jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
         )
-       
     ).
 
 iniciar_juego :-
