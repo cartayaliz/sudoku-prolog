@@ -44,7 +44,7 @@ imprimir_linea(NCol, TamBloque, N) :-
     SiguienteCol is NCol + 1,
     imprimir_linea(SiguienteCol, TamBloque, N).
 
-mostrar_menu :-
+menu_solitario :-
     nl,
     write('--- Menú ---'), nl,
     write('1. 🔢 Colocar número'), nl,
@@ -77,6 +77,14 @@ limpiar_pantalla :-
     nl, nl, nl, nl, nl, nl, nl, nl, nl, nl,
     nl, nl, nl, nl, nl, nl, nl, nl, nl, nl,
     nl, nl, nl, nl, nl, nl, nl, nl, nl, nl.
+
+menu_versus:-
+    nl,
+    write('--- Menú ---'), nl,
+    write('1. 🔢 Colocar número'), nl,
+    write('2. 🚪 Salir '), nl,
+    write('Elige una opción (1-2): ').
+
 
 menu_principal :-
      nl, 

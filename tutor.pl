@@ -19,7 +19,7 @@ jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):-
     ;   Errores =< 0
     ->  nl, write('¡Juego terminado! Te has quedado sin vidas.'), nl
     ;   %  Si el juego sigue, pedir la jugada
-        mostrar_menu,
+        menu_solitario,
         read_line_to_string(current_input, SOpcion),
         (   number_string(Opcion, SOpcion) 
         ->  true 
