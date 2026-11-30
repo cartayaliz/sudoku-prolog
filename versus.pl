@@ -1,6 +1,6 @@
-% ============================================
-% versus.pl - 
-% ============================================
+% ===================================================
+% versus.pl - Funciones para modos 1vs1 y speed
+% ===================================================
 
 :- consult('logica.pl').
 :- consult('interfaz.pl').
@@ -95,3 +95,98 @@ partida(T1, T2, TableroSolucion, TiempoInicio, N1, N2, Err1, Err2, Turno):-
             )
         )
     ).
+
+% Tiempo provisional (60 s); luego se ajustará según la dificultad
+iniciar_speed :-
+    iniciar_speed(60).
+
+iniciar_speed(TiempoLimite) :-
+    tablero_9x9_facil(T),
+    resolver_clpfd(T, Solucion),
+    nl, write('Modo Speed: siempre comienza el Jugador 1.'), nl,
+    sleep(1.0),
+    nl, write('Jugador # 1, ingrese su nombre por favor'), nl,
+    read_line_to_string(user_input, N1),
+    nl, write('Jugador # 2, ingrese su nombre por favor'), nl,
+    read_line_to_string(user_input, N2),
+    nl, write('Comienza el jugador: '), write(N1), nl,
+    sleep(1.0),
+    get_time(TiempoInicio),
+    % Turno empieza en 1; JugadasEnRonda cuenta 0 -> 1 -> 2 por ronda completa
+    partida_speed(T, T, Solucion, TiempoInicio, TiempoLimite, N1, N2, 3, 3, 0, 0, 1, 0).
+
+partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, Ac1, Ac2, Turno, JugadasEnRonda) :-
+    get_time(Ahora),
+    Transcurrido is Ahora - TiempoInicio,
+    %  Condiciones de victoria/derrota
+    (   \+ hay_ceros(T1)
+    ->  nl, write('¡Felicidades!'), write(N1), write(' has resuelto el Sudoku y ganas la partida.'), nl
+    ;   \+ hay_ceros(T2)
+    -> nl, write('¡Felicidades!'), write(N2), write(' has resuelto el Sudoku y ganas la partida.'), nl
+    ;   Err1 =< 0
+    ->  nl, write(N1), write(' se quedó sin vidas. ¡Gana'), write(N2), write('!'), nl
+    ;   Err2 =< 0
+    ->  nl, write(N2), write(' se quedó sin vidas. ¡Gana'), write(N1), write('!'), nl
+    ;   JugadasEnRonda =:= 2, Transcurrido >= TiempoLimite
+    ->  nl, write('=== TIEMPO AGOTADO (RONDA COMPLETA) ==='), nl,
+        format('Aciertos de ~w: ~w~n', [N1, Ac1]),
+        format('Aciertos de ~w: ~w~n', [N2, Ac2]),
+        (   Ac1 > Ac2 
+            -> format('¡Gana ~w!~n', [N1])
+            ;   Ac2 > Ac1 
+            -> format('¡Gana ~w!~n', [N2])
+            ;   write('¡Empate!'), nl
+        )
+    ;   ( JugadasEnRonda =:= 2 -> RondaActual = 0 ; RondaActual = JugadasEnRonda ),
+        (   Turno == 1
+        ->  limpiar_pantalla,
+            format('--- SPEED: TURNO DE ~w (Aciertos: ~w) ---~n', [N1, Ac1]),
+            imprimir_tablero(T1),
+             write('Vidas: '), write(Err1), nl,
+            pedir_jugada(T1, Fila, Col, Valor),
+            (   rango_valido_9(Fila, Col, Valor),
+                nth1(Fila, T1, FilaLista), nth1(Col, FilaLista, 0),
+                nth1(Fila, Solucion, FilaSol), nth1(Col, FilaSol, Valor)
+            ->  nl, write('¡Correcto!'), nl,
+                sleep(1.0),
+                reemplazar(T1, Fila, Col, Valor, NuevoT1),
+                NAc1 is Ac1 + 1,
+                NRonda is RondaActual + 1,
+                partida_speed(NuevoT1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, NAc1, Ac2, 2, NRonda)
+            ;   nl, write('Error.'), nl,
+                sleep(0.5),
+                explicar_jugada(T1, Fila, Col, Valor), nl,
+                sleep(1.0),
+                NRonda is RondaActual + 1,
+                N_Err1 is Err1 - 1,
+                partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, N_Err1, Err2, Ac1, Ac2, 2, NRonda)
+            )
+        ;   limpiar_pantalla,
+            format('--- SPEED: TURNO DE ~w (Aciertos: ~w) ---~n', [N2, Ac2]),
+            imprimir_tablero(T2),
+            write('Vidas: '), write(Err2), nl,
+            pedir_jugada(T2, Fila, Col, Valor),
+            (   rango_valido_9(Fila, Col, Valor),
+                nth1(Fila, T2, FilaLista), nth1(Col, FilaLista, 0),
+                nth1(Fila, Solucion, FilaSol), nth1(Col, FilaSol, Valor)
+            ->  nl, write('¡Correcto!'), nl,
+                sleep(1.0),
+                reemplazar(T2, Fila, Col, Valor, NuevoT2),
+                NAc2 is Ac2 + 1,
+                NRonda is RondaActual + 1,
+                partida_speed(T1, NuevoT2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, Ac1, NAc2, 1, NRonda)
+            ;   nl, write('Error.'), nl,
+                sleep(0.5),
+                explicar_jugada(T2, Fila, Col, Valor), nl,
+                sleep(1.0),
+                NRonda is RondaActual + 1,
+                N_Err2 is Err2 - 1,
+                partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, N_Err2, Ac1, Ac2, 1, NRonda)
+            )
+        )
+    ).
+
+
+
+
+

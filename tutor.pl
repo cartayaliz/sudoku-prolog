@@ -1,3 +1,6 @@
+% ===================================================
+% tutor.pl - Funciones para modo Solitario
+% ===================================================
 :- consult('logica.pl').
 :- consult('interfaz.pl').
 :- consult('tests.pl').

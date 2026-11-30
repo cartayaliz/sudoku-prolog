@@ -1,6 +1,6 @@
-% ============================================
-% interfaz.pl
-% ============================================
+% =================================================
+% interfaz.pl Funciones y menús de visualización
+% =================================================
 :- encoding(utf8).
 :- consult('logica.pl').
 
@@ -101,7 +101,7 @@ menu_principal :-
         iniciar_partida,
         menu_principal
     ;   Opcion == 3 ->
-        nl, write('En construcción'), nl,
+        iniciar_speed,
         menu_principal
     ;   Opcion == 4 ->
         nl, write('Hasta luego!'), nl,
