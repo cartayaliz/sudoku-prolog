@@ -10,6 +10,9 @@
 % Punto de entrada del programa
 iniciar :-
     write('¡Bienvenido al Sudoku en Prolog!'), nl,
+    sleep(0.5),
     write('Cargando lógica...'), nl,
+    sleep(0.5),
     write('Sistema listo.'), nl,
+    sleep(0.5),
     menu_principal.    
