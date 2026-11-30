@@ -43,10 +43,10 @@ imprimir_linea(NCol, TamBloque, N) :-
 
 mostrar_menu :-
     nl,
-    write('--- Menu ---'), nl,
-    write('1. Colocar número'), nl,
-    write('2. Pedir pista'), nl,
-    write('3. Salir'), nl,
+    write('--- Menú ---'), nl,
+    write('1. 🔢 Colocar número'), nl,
+    write('2. 💡 Pedir pista '), nl,
+    write('3. 🚪 Salir '), nl,
     write('Elige una opción (1-3): ').
 
 pedir_jugada(_Tablero, Fila, Col, Valor) :-
@@ -74,3 +74,37 @@ limpiar_pantalla :-
     nl, nl, nl, nl, nl, nl, nl, nl, nl, nl,
     nl, nl, nl, nl, nl, nl, nl, nl, nl, nl,
     nl, nl, nl, nl, nl, nl, nl, nl, nl, nl.
+
+menu_principal :-
+     nl, 
+    write('=============================='), nl,
+    write('   🔢 SUDOKU: MODOS DE JUEGO  '), nl,
+    write('=============================='), nl,
+    write('  1. 👤 Solitario'), nl,
+    write('  2. 🆚  1 vs 1'), nl,
+    write('  3. ⏰  Speed Sudoku'), nl,
+    write('  4. 🚪 Salir del juego'), nl,
+    write('------------------------------'), nl,
+    write('Elige una opción (1-4): '),
+    read_line_to_string(current_input, SOpcion),
+    (   number_string(Opcion, SOpcion)
+    ->  true
+    ;   Opcion = -1
+    ),
+    (   Opcion == 1 ->
+        iniciar_juego,
+        menu_principal
+    ;   Opcion == 2 ->
+        iniciar_partida,
+        menu_principal
+    ;   Opcion == 3 ->
+        nl, write('En construcción'), nl,
+        menu_principal
+    ;   Opcion == 4 ->
+        nl, write('Hasta luego!'), nl,
+        halt
+    ;   nl, write('Opcion no valida.'), nl,
+        menu_principal
+    ).
+
+    

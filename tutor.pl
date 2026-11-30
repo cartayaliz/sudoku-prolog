@@ -1,5 +1,6 @@
 :- consult('logica.pl').
 :- consult('interfaz.pl').
+:- consult('tests.pl').
 :- encoding(utf8).
 
 
