@@ -242,8 +242,21 @@ simetria(8, T, R) :-
     reverse(T, RevH), 
     transponer(RevH, R).
 
-% Transforma un tablero y su solución con la misma simetría
-simetria_aleatoria(T, Solucion, TableroTrans, SolucionTrans) :-
-    random_between(1, 8, Opcion),
-    simetria(Opcion, T, TableroTrans),
-    simetria(Opcion, Solucion, SolucionTrans).
+% Si aplico una transformación de un tablero puedo generar 8
+% pero si aplico mas de una, obtengo mas tableros diferentes.
+
+% Caso base: si N es 0 paramos
+transformaciones_aleatorias(T, 0, T).
+
+% Caso recursivo: si N > 0, hacemos una transformación al azar, luego pedimos N-1 mas.
+transformaciones_aleatorias(T, N, R) :-
+    N > 0,
+    random_between(1, 8, Opcion),       % Elegimos una transformación al azar del 1 al 8
+    simetria(Opcion, T, T1),            % La aplicamos al tablero
+    N1 is N - 1,                        % Reducimos el contador
+    transformaciones_aleatorias(T1, N1, R). % Llamada recursiva con el tablero transformado y N-1
+
+% Elige un número al azar entre 1 y 8 de transformaciones
+transformar_tablero_azar(T, R) :-
+    random_between(1, 8, N),
+    transformaciones_aleatorias(T, N, R).
