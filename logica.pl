@@ -188,7 +188,62 @@ mostrar_tiempo(TiempoInicio) :-
     format('Tiempo transcurrido: ~2f segundos~n', [TiempoTotal]).
 
 
+% ============================================
+% SIMETRÍAS DE TABLEROS 
+% ============================================
 
+% 1. Identidad 
 
-        
-       
+% Devuelve el tablero exactamente igual.
+simetria(1, T, T).
+
+% 2. Reflejo Horizontal (invertir el orden de las filas)
+
+% La fila 9 pasa a ser la 1, la 8 pasa a ser la 2.
+simetria(2, T, R) :- reverse(T, R).
+
+% 3. Reflejo Vertical (invertir cada fila)
+% El número de la columna 9 pasa a la 1.
+simetria(3, T, R) :- maplist(reverse, T, R).
+
+% 4. Transposición 
+
+% Intercambia filas por columnas. Lo que antes era la fila 1, ahora es la columna 1.
+simetria(4, T, R) :- transponer(T, R).
+
+% 5. Rotación 90° (Transponer y reflejar horizontal)
+
+% Primero transpone (intercambia filas y columnas), y luego invierte el orden de las nuevas filas.
+% Es como girar la hoja de papel 90 grados hacia la derecha (en el sentido de las agujas del reloj). 
+% El número que estaba arriba a la izquierda, ahora estará arriba a la derecha.
+simetria(5, T, R) :- 
+    transponer(T, Trans), 
+    reverse(Trans, R).
+
+% 6. Rotación 180° (Reflejo horizontal y vertical)
+
+% Es como girar la hoja de papel exactamente al revés, como si la voltearas para ver la parte de atrás.
+simetria(6, T, R) :- 
+    reverse(T, RevH), 
+    maplist(reverse, RevH, R).
+
+% 7. Rotación 270° (Transponer y reflejar vertical)
+
+% Transpone el tablero y luego invierte los elementos de cada fila.
+% Es girar la hoja 90 grados hacia la izquierda (en sentido contrario a las agujas del reloj).
+simetria(7, T, R) :- 
+    transponer(T, Trans), 
+    maplist(reverse, Trans, R).
+
+% 8. Antitransposición (Reflejo horizontal y luego transponer)
+
+% Invierte el orden de las filas y luego transpone.
+simetria(8, T, R) :- 
+    reverse(T, RevH), 
+    transponer(RevH, R).
+
+% Transforma un tablero y su solución con la misma simetría
+simetria_aleatoria(T, Solucion, TableroTrans, SolucionTrans) :-
+    random_between(1, 8, Opcion),
+    simetria(Opcion, T, TableroTrans),
+    simetria(Opcion, Solucion, SolucionTrans).

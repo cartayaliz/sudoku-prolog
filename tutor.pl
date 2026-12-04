@@ -69,6 +69,7 @@ jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):-
 iniciar_juego :-
     tablero_9x9_facil(T),
     resolver_clpfd(T,TableroSolucion), 
+    simetria_aleatoria(T, TableroSolucion, T_Trans, SolucionTrans), 
     get_time(Tiempo),
-    jugar(estado(T, TableroSolucion, 3,Tiempo)).
+    jugar(estado(T_Trans, SolucionTrans, 3,Tiempo)).
     
