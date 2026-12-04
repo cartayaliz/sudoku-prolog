@@ -1,5 +1,5 @@
 % ===================================================
-% versus.pl - Funciones para modos 1vs1 y speed
+% versus.pl - Funciones para modos 1 vs 1 y speed
 % ===================================================
 
 :- consult('logica.pl').
@@ -136,10 +136,9 @@ partida(T1, T2, TableroSolucion, TiempoInicio, N1, N2, Err1, Err2, Turno):-
         )
         
     ).
-
-% Tiempo provisional (60 s); luego se ajustará según la dificultad
+% Tiempo provisional 60 segundos luego se ajustará según la dificultad
 iniciar_speed :-
-    iniciar_speed(60).
+    iniciar_speed(360).
 
 iniciar_speed(TiempoLimite) :-
     tablero_9x9_facil(T),
@@ -155,6 +154,24 @@ iniciar_speed(TiempoLimite) :-
     get_time(TiempoInicio),
     % Turno empieza en 1; JugadasEnRonda cuenta 0 -> 1 -> 2 por ronda completa
     partida_speed(T, T, Solucion, TiempoInicio, TiempoLimite, N1, N2, 3, 3, 0, 0, 1, 0).
+
+mostrar_tiempo_restante(TiempoInicio, TiempoLimite) :-
+    get_time(Ahora),
+    Transcurrido is Ahora - TiempoInicio,
+    RestanteFloat is max(0.0, TiempoLimite - Transcurrido),
+    Restante is ceiling(RestanteFloat),
+    Minutos is Restante // 60,
+    Segundos is Restante mod 60,
+    (   Restante =< 0
+    ->  writeln('¡Tiempo cumplido! Se cerrará al terminar la ronda actual.')
+    ;   Minutos > 0, Segundos =:= 0
+    ->  format('¡Quedan ~w minuto(s)!~n', [Minutos])
+    ;   Minutos > 0
+    ->  format('¡Quedan ~w min ~w seg!~n', [Minutos, Segundos])
+    ;   Restante =< 15
+    ->  format('¡Apúrate! Quedan ~w segundos.~n', [Restante])
+    ;   format('¡Quedan ~w segundos!~n', [Restante])
+    ).
 
 partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, Ac1, Ac2, Turno, JugadasEnRonda) :-
     get_time(Ahora),
@@ -182,6 +199,7 @@ partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, 
         (   Turno == 1
         ->  limpiar_pantalla,
             format('--- SPEED: TURNO DE ~w (Aciertos: ~w) ---~n', [N1, Ac1]),
+            mostrar_tiempo_restante(TiempoInicio, TiempoLimite),
             imprimir_tablero(T1),
             write('Vidas: '), write(Err1), nl,
             menu_versus,
@@ -222,6 +240,7 @@ partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, 
             
         ;   limpiar_pantalla,
             format('--- SPEED: TURNO DE ~w (Aciertos: ~w) ---~n', [N2, Ac2]),
+            mostrar_tiempo_restante(TiempoInicio, TiempoLimite),
             imprimir_tablero(T2),
             write('Vidas: '), write(Err2), nl,
             menu_versus,
