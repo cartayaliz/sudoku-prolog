@@ -260,3 +260,65 @@ transformaciones_aleatorias(T, N, R) :-
 transformar_tablero_azar(T, R) :-
     random_between(1, 8, N),
     transformaciones_aleatorias(T, N, R).
+
+% ============================================
+% GENERADOR ALEATORIO DE SUDOKUS
+% ============================================
+
+% Crea un tablero 9x9 vacío (todo ceros)
+tablero_vacio(T) :-
+    Fila = [0,0,0,0,0,0,0,0,0],
+    T = [Fila,Fila,Fila,Fila,Fila,Fila,Fila,Fila,Fila].
+
+% Genera una solución aleatoria con límite de tiempo
+generar_solucion_aleatoria(Solucion) :-
+    % Intenta generar la solución en 2 segundos
+    (catch(call_with_time_limit(2, generar_solucion_aux(Solucion)), _, fail)
+    ->  true
+    ;  generar_solucion_aleatoria(Solucion)
+    % Si falla o expira el tiempo, reintenta con una nueva semilla (y así recursivamente)
+    ).
+
+% Genera un Sudoku completo a partir de un tablero vacío
+generar_solucion_aux(Solucion) :-
+    tablero_vacio(TVacio),
+    random_between(1, 9, F),
+    random_between(1, 9, C),
+    random_between(1, 9, V),
+    reemplazar(TVacio, F, C, V, TVSembrado),
+    resolver_clpfd(TVSembrado, Solucion).
+
+% Toma los primeros N elementos de una lista
+tomar_primeras(0, _, []) :- !.
+tomar_primeras(N, [X|Xs], [X|Ys]) :- 
+    N > 0, 
+    N1 is N - 1, 
+    tomar_primeras(N1, Xs, Ys).
+
+% Aplica los ceros a una lista de coordenadas
+hacer_cero(T, [], T).
+hacer_cero(T, [F-C|Resto], R) :-
+    reemplazar(T, F, C, 0, T1),
+    hacer_cero(T1, Resto, R).
+
+% Oculta un número específico de celdas de forma aleatoria
+ocultar_celdas(Tablero, CantidadAOcultar, TableroJugable):-
+    % Obtener todas las coordenadas de celdas con números
+    findall(F-C, (nth1(F, Tablero, Fila), nth1(C, Fila, V), V \= 0), Celdas),
+    % Barajar esas coordenadas al azar
+    random_permutation(Celdas, CeldasBarajadas),
+    % Calcular el total de celdas barajadas
+    length(CeldasBarajadas, Total),
+    (   CantidadAOcultar > Total 
+    -> N is Total 
+    ; N is CantidadAOcultar ),
+    tomar_primeras(N, CeldasBarajadas, CeldasAOcultar),
+    % Reemplazar esas celdas por 0
+    hacer_cero(Tablero, CeldasAOcultar, TableroJugable).
+
+% Genera un Sudoku jugable (con huecos) y su solución
+generar_sudoku(CantidadAOcultar, TableroJugable, Solucion) :-
+    generar_solucion_aleatoria(Solucion),
+    ocultar_celdas(Solucion, CantidadAOcultar, TableroJugable).
+
+   

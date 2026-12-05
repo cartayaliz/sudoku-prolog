@@ -87,7 +87,7 @@ menu_versus:-
 
 
 menu_principal :-
-     nl, 
+    nl, 
     write('=============================='), nl,
     write('   🔢 SUDOKU: MODOS DE JUEGO  '), nl,
     write('=============================='), nl,
@@ -98,18 +98,18 @@ menu_principal :-
     write('------------------------------'), nl,
     write('Elige una opción (1-4): '),
     read_line_to_string(current_input, SOpcion),
-    (   number_string(Opcion, SOpcion)
-    ->  true
-    ;   Opcion = -1
-    ),
+    (   number_string(Opcion, SOpcion) -> true ; Opcion = -1 ),
     (   Opcion == 1 ->
-        iniciar_juego,
+        preguntar_dificultad(Huecos, TiempoLimite), % <-- Ahora sí recibe variables
+        iniciar_juego_solitario(Huecos, TiempoLimite),        % <-- Le pasamos la dificultad
         menu_principal
     ;   Opcion == 2 ->
-        iniciar_partida,
+        preguntar_dificultad(Huecos, TiempoLimite),
+        iniciar_partida(Huecos, TiempoLimite),
         menu_principal
     ;   Opcion == 3 ->
-        iniciar_speed,
+        preguntar_dificultad(Huecos, TiempoLimite),
+        iniciar_speed(Huecos, TiempoLimite),
         menu_principal
     ;   Opcion == 4 ->
         nl, write('Hasta luego!'), nl,
@@ -118,3 +118,36 @@ menu_principal :-
         menu_principal
     ).
 
+% Pregunta al usuario si quiere elegir dificultad
+preguntar_dificultad(Huecos, TiempoLimite) :-
+    nl, write('¿Quieres elegir la dificultad del Sudoku? (s/n): '), flush_output,
+    read_line_to_string(current_input, Respuesta),
+    (   (Respuesta == "s" ; Respuesta == "S" ; Respuesta == "si" ; Respuesta == "Si")
+    ->  menu_dificultad(Huecos, TiempoLimite)
+    ;   Huecos = 0, TiempoLimite = 360    % 0 significa que usaremos simetrías
+    ).
+
+menu_dificultad(Huecos, TiempoLimite):-
+    nl,
+    write('=============================='), nl,
+    write('   Elige la dificultad '), nl,
+    write('=============================='), nl,
+    write('  1. Principiante '), nl,
+    write('  2. Medio '), nl,
+    write('  3. Díficil '), nl,
+    write('  4. 🚪 Salir '), nl,
+    write('------------------------------'), nl,
+    write('Elige una opción (1-4): '),
+    read_line_to_string(current_input, SOpcion),
+    (   number_string(Opcion, SOpcion) -> true ; Opcion = -1 ),
+    (   Opcion == 1 -> 
+        Huecos = 20, TiempoLimite = 180 
+    ;   Opcion == 2 -> 
+        Huecos = 30, TiempoLimite = 300 
+    ;   Opcion == 3 -> 
+        Huecos = 45, TiempoLimite = 480 
+    ;   Opcion == 4 ->  
+        Huecos = 0, TiempoLimite = 360
+    ;   nl, write('Opcion no valida.'), nl,
+        menu_dificultad(Huecos, TiempoLimite)
+    ).

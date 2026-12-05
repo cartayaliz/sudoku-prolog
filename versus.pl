@@ -8,10 +8,16 @@
 :- encoding(utf8).
 :- use_module(library(random)).
 
-iniciar_partida:-
-    tablero_9x9_facil(T),
-    transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
-    resolver_clpfd(T_Trans, TableroSolucion),
+iniciar_partida(Huecos, _):-
+    get_time(TiempoActual), Semilla is round(TiempoActual * 1000), set_random(seed(Semilla)),
+    (   Huecos == 0 
+    ->  tablero_9x9_facil(T),
+        transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
+        resolver_clpfd(T_Trans, TableroSolucion),
+        T_Final = T_Trans
+    ;   generar_sudoku(Huecos, T_Final, TableroSolucion)
+    ),
+        
     get_time(Tiempo),
     nl, write('Jugador #1, ingrese su nombre por favor'), nl,
     read_line_to_string(user_input, N1),
@@ -25,7 +31,7 @@ iniciar_partida:-
     ;   write('Comienza el jugador: '), write(N2), nl
     ),
     sleep(1.5),
-    partida(T_Trans, T_Trans, TableroSolucion, Tiempo, N1, N2, 3, 3, V).
+    partida(T_Final, T_Final, TableroSolucion, Tiempo, N1, N2, 3, 3, V).
      
 
 partida(T1, T2, TableroSolucion, TiempoInicio, N1, N2, Err1, Err2, Turno):-
@@ -137,14 +143,19 @@ partida(T1, T2, TableroSolucion, TiempoInicio, N1, N2, Err1, Err2, Turno):-
         )
         
     ).
-% Tiempo provisional 60 segundos luego se ajustará según la dificultad
-iniciar_speed :-
-    iniciar_speed(360).
 
-iniciar_speed(TiempoLimite) :-
-    tablero_9x9_facil(T),
-    transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
-    resolver_clpfd(T_Trans, TableroSolucion),
+iniciar_speed(Huecos, TiempoLimite) :-
+    get_time(TiempoActual), Semilla is round(TiempoActual * 1000), set_random(seed(Semilla)),
+    (   Huecos == 0 
+    ->  tablero_9x9_facil(T),
+        transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
+        resolver_clpfd(T_Trans, TableroSolucion),
+        T_Final = T_Trans,
+        TiempoLimiteFinal = 360 
+    ;   generar_sudoku(Huecos, T_Final, TableroSolucion),
+        TiempoLimiteFinal = TiempoLimite
+    ),
+    
     nl, write('Modo Speed: siempre comienza el Jugador 1.'), nl,
     sleep(1.0),
     nl, write('Jugador #1, ingrese su nombre por favor'), nl,
@@ -155,7 +166,7 @@ iniciar_speed(TiempoLimite) :-
     sleep(1.0),
     get_time(TiempoInicio),
     % Turno empieza en 1; JugadasEnRonda cuenta 0 -> 1 -> 2 por ronda completa
-    partida_speed(T_Trans, T_Trans, TableroSolucion, TiempoInicio, TiempoLimite, N1, N2, 3, 3, 0, 0, 1, 0).
+    partida_speed(T_Final, T_Final, TableroSolucion, TiempoInicio, TiempoLimiteFinal, N1, N2, 3, 3, 0, 0, 1, 0).
 
 mostrar_tiempo_restante(TiempoInicio, TiempoLimite) :-
     get_time(Ahora),
