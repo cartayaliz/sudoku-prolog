@@ -66,10 +66,14 @@ jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):-
         )
     ).
 
-iniciar_juego :-
-    tablero_9x9_facil(T),
-    transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
-    resolver_clpfd(T_Trans, TableroSolucion),        % Resuelve el tablero transformado
+iniciar_juego_solitario(Huecos, _):-
+    get_time(TiempoActual), Semilla is round(TiempoActual * 1000), set_random(seed(Semilla)),
+    (   Huecos == 0 
+    ->  tablero_9x9_facil(T), 
+        transformar_tablero_azar(T, T_Trans), 
+        resolver_clpfd(T_Trans, Solucion), 
+        T_Final = T_Trans
+    ;   generar_sudoku(Huecos, T_Final, Solucion)
+    ),
     get_time(Tiempo),
-    jugar(estado(T_Trans, TableroSolucion, 3, Tiempo)).
-    
+    jugar(estado(T_Final, Solucion, 3, Tiempo)).
