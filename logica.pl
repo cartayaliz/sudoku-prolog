@@ -260,3 +260,21 @@ transformaciones_aleatorias(T, N, R) :-
 transformar_tablero_azar(T, R) :-
     random_between(1, 8, N),
     transformaciones_aleatorias(T, N, R).
+
+% ============================================
+% GENERADOR ALEATORIO DE SUDOKUS
+% ============================================
+
+% Crea un tablero 9x9 vacío (todo ceros)
+tablero_vacio(T) :-
+    Fila = [0,0,0,0,0,0,0,0,0],
+    T = [Fila,Fila,Fila,Fila,Fila,Fila,Fila,Fila,Fila].
+
+% Genera un Sudoku completo a partir de un tablero vacío
+generar_solucion_aleatoria(Solucion) :-
+    tablero_vacio(TVacio),
+    random_between(1, 9, F),
+    random_between(1, 9, C),
+    random_between(1, 9, V),
+    reemplazar(TVacio, F, C, V, TVSembrado),
+    resolver_clpfd(TVSembrado, Solucion).
