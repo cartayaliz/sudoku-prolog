@@ -68,7 +68,8 @@ jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):-
 
 iniciar_juego :-
     tablero_9x9_facil(T),
-    resolver_clpfd(T,TableroSolucion), 
+    transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
+    resolver_clpfd(T_Trans, TableroSolucion),        % Resuelve el tablero transformado
     get_time(Tiempo),
-    jugar(estado(T, TableroSolucion, 3,Tiempo)).
+    jugar(estado(T_Trans, TableroSolucion, 3, Tiempo)).
     

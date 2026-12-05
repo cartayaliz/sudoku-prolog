@@ -10,7 +10,8 @@
 
 iniciar_partida:-
     tablero_9x9_facil(T),
-    resolver_clpfd(T, Solucion),
+    transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
+    resolver_clpfd(T_Trans, TableroSolucion),
     get_time(Tiempo),
     nl, write('Jugador #1, ingrese su nombre por favor'), nl,
     read_line_to_string(user_input, N1),
@@ -24,7 +25,7 @@ iniciar_partida:-
     ;   write('Comienza el jugador: '), write(N2), nl
     ),
     sleep(1.5),
-    partida(T, T, Solucion, Tiempo, N1, N2, 3, 3, V).
+    partida(T_Trans, T_Trans, TableroSolucion, Tiempo, N1, N2, 3, 3, V).
      
 
 partida(T1, T2, TableroSolucion, TiempoInicio, N1, N2, Err1, Err2, Turno):-
@@ -142,7 +143,8 @@ iniciar_speed :-
 
 iniciar_speed(TiempoLimite) :-
     tablero_9x9_facil(T),
-    resolver_clpfd(T, Solucion),
+    transformar_tablero_azar(T, T_Trans), % Aplica N transformaciones
+    resolver_clpfd(T_Trans, TableroSolucion),
     nl, write('Modo Speed: siempre comienza el Jugador 1.'), nl,
     sleep(1.0),
     nl, write('Jugador #1, ingrese su nombre por favor'), nl,
@@ -153,7 +155,7 @@ iniciar_speed(TiempoLimite) :-
     sleep(1.0),
     get_time(TiempoInicio),
     % Turno empieza en 1; JugadasEnRonda cuenta 0 -> 1 -> 2 por ronda completa
-    partida_speed(T, T, Solucion, TiempoInicio, TiempoLimite, N1, N2, 3, 3, 0, 0, 1, 0).
+    partida_speed(T_Trans, T_Trans, TableroSolucion, TiempoInicio, TiempoLimite, N1, N2, 3, 3, 0, 0, 1, 0).
 
 mostrar_tiempo_restante(TiempoInicio, TiempoLimite) :-
     get_time(Ahora),
