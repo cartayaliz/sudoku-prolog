@@ -4,6 +4,10 @@
 % :- consult('tests.pl').
 :- use_module(library(clpfd)).
 
+% ============================================
+% VALIDACIONES FILA COLUMNA CUADRANTE JUGADA
+% ============================================
+
 fila_valida(Tablero, Fila, Valor):-
     nth1(Fila, Tablero, FilaLista),
     \+ member(Valor, FilaLista).   
@@ -37,6 +41,44 @@ jugada_valida(Tablero, Fila, Columna, Valor):-
     columna_valida(Tablero, Columna, Valor),
     cuadrante_valido(Tablero, Fila, Columna, Valor).
 
+% ============================================
+% VALIDACION GENERAL DEL TABLERO
+% ============================================
+
+tablero_valido(Tablero) :-
+    is_list(Tablero),
+    length(Tablero, N),
+    memberchk(N, [4, 9]),
+    validar_dimensiones(Tablero, N),
+    validar_rango_tablero(Tablero, N),
+    validar_celdas_fijas(Tablero).
+
+% Comprueba que todas las filas tengan N elementos.
+validar_dimensiones(Tablero, N) :-
+    forall(
+        member(Fila, Tablero),
+        (is_list(Fila), length(Fila, N))
+    ).
+
+% Comprueba que los valores sean enteros entre 0 y N.
+% El 0 representa una casilla vacia.
+validar_rango_tablero(Tablero, N) :-
+    forall(
+        (member(Fila, Tablero), member(Valor, Fila)),
+        (integer(Valor), between(0, N, Valor))
+    ).
+
+% Comprueba que los numeros ya colocados no se repitan.
+% Reutiliza jugada_valida/4 para revisar filas, columnas y bloques.
+validar_celdas_fijas(Tablero) :-
+    forall(
+        (nth1(Fila, Tablero, FilaActual),
+         nth1(Columna, FilaActual, Valor),
+         Valor =\= 0),
+        (reemplazar(Tablero, Fila, Columna, 0, TableroTemporal),
+         jugada_valida(TableroTemporal, Fila, Columna, Valor))
+    ).
+
 hay_ceros(Tablero) :-
     member(Fila, Tablero),
     member(0, Fila).
@@ -66,28 +108,23 @@ reemplazar([Fila|Resto], FilaIdx, Columna, Valor, [Fila|NuevoResto]) :-
 % verifica si son válidos con jugada_valida/4, los coloca con reemplazar/5
 % y sigue recursivamente. Si en algún momento no hay valores válidos,
 % Prolog retrocede automáticamente (backtracking) y prueba otra combinación.
-% Termina cuando no encuentra más ceros en el tabero, es decir, cuando el tablero está resuelto.
+% Termina cuando no encuentra mas ceros en el tabero, es decir, cuando el tablero está resuelto.
 % ============================================
-resolver_puro(Tablero, Tablero) :-
-    \+ hay_ceros(Tablero).
 resolver_puro(Tablero, TableroResuelto) :-
+    length(Tablero, 4),
+    tablero_valido(Tablero),
+    resolver_puro_aux(Tablero, TableroResuelto).
+
+resolver_puro_aux(Tablero, Tablero) :-
+    \+ hay_ceros(Tablero).
+
+resolver_puro_aux(Tablero, TableroResuelto) :-
     hay_ceros(Tablero),
     buscar_celda_vacia(Tablero, Fila, Col),
     between(1, 4, Valor),
     jugada_valida(Tablero, Fila, Col, Valor),
     reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
-    resolver_puro(NuevoTablero, TableroResuelto).
-
-% ============================================
-% GENERADOR DE SUDOKUS 4x4
-% ============================================
-generar_sudoku_4x4(CantidadAOcultar, TableroJugable, Solucion) :-
-    solucion_base_4x4(Base),
-    transformar_tablero_azar(Base, Completo),
-    ocultar_celdas(Completo, CantidadAOcultar, TableroJugable),
-    resolver_puro(TableroJugable, Solucion).
-
-
+    resolver_puro_aux(NuevoTablero, TableroResuelto).
 
 extraer_primera_columna([], [], []). % Caso base
 extraer_primera_columna([[Cabeza|RestoFila]|RestoFilas], [Cabeza|Col], [RestoFila|RestoFilasSinCol]) :-
@@ -134,10 +171,13 @@ convertir_ceros([], []).
 convertir_ceros([Fila|Resto], [NuevaFila|NuevoResto]) :-
     maplist(convertir_celda, Fila, NuevaFila),
     convertir_ceros(Resto, NuevoResto).
+
 % ================================================
 % resolver_clpfd/2: Solucionador 9x9
 % ================================================
 resolver_clpfd(Tablero, TableroResuelto) :-
+    length(Tablero, 9),
+    tablero_valido(Tablero),
     convertir_ceros(Tablero, TableroVariables),
     append(TableroVariables, Vars),
     Vars ins 1..9,
@@ -186,8 +226,6 @@ medir_tiempo(T4, T9):-
     Tiempo9 is Fin9 - Inicio9,
     write('Tiempo resolver_clpfd (9x9): '), write(Tiempo9), write(' segundos'), nl.
 
-
-
 rango_valido(Tamano, Fila, Col, Valor) :-
     integer(Fila), between(1, Tamano, Fila),
     integer(Col), between(1, Tamano, Col),
@@ -200,7 +238,6 @@ mostrar_tiempo(TiempoInicio) :-
     get_time(TiempoFin),
     TiempoTotal is TiempoFin - TiempoInicio,
     format('Tiempo transcurrido: ~2f segundos~n', [TiempoTotal]).
-
 
 % ============================================
 % SIMETRÍAS DE TABLEROS  
@@ -276,6 +313,16 @@ transformar_tablero_azar(T, R) :-
     transformaciones_aleatorias(T, N, R).
 
 % ============================================
+% GENERADOR DE SUDOKUS 4x4
+% ============================================
+generar_sudoku_4x4(CantidadAOcultar, TableroJugable, Solucion) :-
+    solucion_base_4x4(Base),
+    transformar_tablero_azar(Base, Completo),
+    ocultar_celdas(Completo, CantidadAOcultar, TableroJugable),
+    resolver_puro(TableroJugable, Solucion).
+
+
+% ============================================
 % GENERADOR ALEATORIO DE SUDOKUS 9x9
 % ============================================
 
@@ -335,4 +382,4 @@ generar_sudoku(CantidadAOcultar, TableroJugable, Solucion) :-
     generar_solucion_aleatoria(Solucion),
     ocultar_celdas(Solucion, CantidadAOcultar, TableroJugable).
 
-   
+
