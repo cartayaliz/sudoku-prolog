@@ -15,7 +15,7 @@ columna_valida(Tablero, Columna, Valor):-
 % ============================================
 % cuadrante_valido/4: valida el bloque de una celda.
 % Funciona para tableros 4x4 (bloques 2x2) y 9x9 (bloques 3x3)
-% porque el tamano del bloque se calcula como sqrt(N).
+% porque el tamano del bloque se calcula con sqrt(N).
 % ============================================
 cuadrante_valido(Tablero, Fila, Columna, Valor):-
     length(Tablero, N),
@@ -77,7 +77,17 @@ resolver_puro(Tablero, TableroResuelto) :-
     jugada_valida(Tablero, Fila, Col, Valor),
     reemplazar(Tablero, Fila, Col, Valor, NuevoTablero),
     resolver_puro(NuevoTablero, TableroResuelto).
-    
+
+% ============================================
+% GENERADOR DE SUDOKUS 4x4
+% ============================================
+generar_sudoku_4x4(CantidadAOcultar, TableroJugable, Solucion) :-
+    solucion_base_4x4(Base),
+    transformar_tablero_azar(Base, Completo),
+    ocultar_celdas(Completo, CantidadAOcultar, TableroJugable),
+    resolver_puro(TableroJugable, Solucion).
+
+
 
 extraer_primera_columna([], [], []). % Caso base
 extraer_primera_columna([[Cabeza|RestoFila]|RestoFilas], [Cabeza|Col], [RestoFila|RestoFilasSinCol]) :-
@@ -143,9 +153,10 @@ candidatos(Tablero, Fila, Col, Lista) :-
     nth1(Col, FilaActual, 0),
     
     % Encontrar todos los valores que pasan la validación
+    length(Tablero, N),
     findall(Valor,
-            (between(1, 9, Valor),
-             jugada_valida(Tablero, Fila, Col, Valor)),
+            (between(1, N, Valor),
+            jugada_valida(Tablero, Fila, Col, Valor)),
             Lista).
 
 aplicar_pista(Tablero, NuevoTablero) :-
@@ -177,10 +188,13 @@ medir_tiempo(T4, T9):-
 
 
 
+rango_valido(Tamano, Fila, Col, Valor) :-
+    integer(Fila), between(1, Tamano, Fila),
+    integer(Col), between(1, Tamano, Col),
+    integer(Valor), between(1, Tamano, Valor).
+
 rango_valido_9(Fila, Col, Valor) :-
-    integer(Fila), between(1, 9, Fila),
-    integer(Col), between(1, 9, Col),
-    integer(Valor), between(1, 9, Valor).
+    rango_valido(9, Fila, Col, Valor).
 
 mostrar_tiempo(TiempoInicio) :-
     get_time(TiempoFin),
@@ -189,7 +203,7 @@ mostrar_tiempo(TiempoInicio) :-
 
 
 % ============================================
-% SIMETRÍAS DE TABLEROS 
+% SIMETRÍAS DE TABLEROS  
 % ============================================
 
 % 1. Identidad 
@@ -262,7 +276,7 @@ transformar_tablero_azar(T, R) :-
     transformaciones_aleatorias(T, N, R).
 
 % ============================================
-% GENERADOR ALEATORIO DE SUDOKUS
+% GENERADOR ALEATORIO DE SUDOKUS 9x9
 % ============================================
 
 % Crea un tablero 9x9 vacío (todo ceros)

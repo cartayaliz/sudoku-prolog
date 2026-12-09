@@ -38,8 +38,9 @@ jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):-
         ;   Opcion == 1
         ->  pedir_jugada(Tablero, Fila, Col, Valor),
             % Validar
-            (   \+ rango_valido_9(Fila, Col, Valor)
-            ->  nl, write('Entrada invalida. Fila, columna y valor deben ser enteros entre 1 y 9.'), nl,
+            (   length(Tablero, Tamano),
+                \+ rango_valido(Tamano, Fila, Col, Valor)
+            ->  nl, write('Entrada invalida. Fila, columna y valor deben ser enteros entre 1 y '), write(Tamano),write('.'), nl,
                 jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio))
             ;   % Si la celda ya tiene un número, no se puede cambiar
                 nth1(Fila, Tablero, FilaLista),
@@ -66,14 +67,34 @@ jugar(estado(Tablero, TableroSolucion, Errores, TiempoInicio)):-
         )
     ).
 
-iniciar_juego_solitario(Huecos, _):-
-    get_time(TiempoActual), Semilla is round(TiempoActual * 1000), set_random(seed(Semilla)),
-    (   Huecos == 0 
-    ->  tablero_9x9_facil(T), 
-        transformar_tablero_azar(T, T_Trans), 
-        resolver_clpfd(T_Trans, Solucion), 
+
+
+iniciar_juego_solitario(Tamano, Huecos, _) :-
+    get_time(TiempoActual),
+    Semilla is round(TiempoActual * 1000),
+    set_random(seed(Semilla)),
+
+    (
+        Tamano =:= 4
+    ->
+        generar_sudoku_4x4(
+            Huecos,
+            T_Final,
+            Solucion
+        )
+
+    ;
+        Huecos == 0
+    ->
+        tablero_9x9_facil(T),
+        transformar_tablero_azar(T, T_Trans),
+        resolver_clpfd(T_Trans, Solucion),
         T_Final = T_Trans
-    ;   generar_sudoku(Huecos, T_Final, Solucion)
+
+    ;
+        generar_sudoku(Huecos, T_Final, Solucion)
     ),
+
     get_time(Tiempo),
+
     jugar(estado(T_Final, Solucion, 3, Tiempo)).
