@@ -195,9 +195,9 @@ partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, 
     ;   \+ hay_ceros(T2)
     -> nl, write('¡Felicidades!'), write(N2), write(' has resuelto el Sudoku y ganas la partida.'), nl
     ;   Err1 =< 0
-    ->  nl, write(N1), write(' se quedó sin vidas. ¡Gana'), write(N2), write('!'), nl
+    ->  nl, write(N1), write(' se quedó sin vidas. ¡Gana '), write(N2), write('!'), nl
     ;   Err2 =< 0
-    ->  nl, write(N2), write(' se quedó sin vidas. ¡Gana'), write(N1), write('!'), nl
+    ->  nl, write(N2), write(' se quedó sin vidas. ¡Gana '), write(N1), write('!'), nl
     ;   JugadasEnRonda =:= 2, Transcurrido >= TiempoLimite
     ->  nl, write('=== TIEMPO AGOTADO (RONDA COMPLETA) ==='), nl,
         format('Aciertos de ~w: ~w~n', [N1, Ac1]),
@@ -222,24 +222,40 @@ partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, 
             ;   Opcion = -1 
             ),
             (   Opcion == 1
-
                 ->  pedir_jugada(T1, Fila, Col, Valor),
-                    (   rango_valido_9(Fila, Col, Valor),
-                        nth1(Fila, T1, FilaLista), nth1(Col, FilaLista, 0),
-                        nth1(Fila, Solucion, FilaSol), nth1(Col, FilaSol, Valor)
-                    ->  nl, write('¡Correcto!'), nl,
-                        sleep(1.0),
-                        reemplazar(T1, Fila, Col, Valor, NuevoT1),
-                        NAc1 is Ac1 + 1,
-                        NRonda is RondaActual + 1,
-                        partida_speed(NuevoT1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, NAc1, Ac2, 2, NRonda)
-                    ;   nl, write('Error.'), nl,
-                        sleep(0.5),
-                        explicar_jugada(T1, Fila, Col, Valor), nl,
-                        sleep(1.0),
-                        NRonda is RondaActual + 1,
-                        N_Err1 is Err1 - 1,
-                        partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, N_Err1, Err2, Ac1, Ac2, 2, NRonda)
+                    (   \+ rango_valido_9(Fila, Col, Valor)
+                    ->  nl, write('Entrada invalida.'), nl,
+                        partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite,
+                                    N1, N2, Err1, Err2, Ac1, Ac2, 1, RondaActual)
+
+                    ;   nth1(Fila, T1, FilaLista),
+                        nth1(Col, FilaLista, CeldaActual),
+                        (   CeldaActual \= 0
+                        ->  nl, write('Esa celda ya está ocupada.'), nl,
+                            partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite,
+                                        N1, N2, Err1, Err2, Ac1, Ac2, 1, RondaActual)
+
+                        ;   nth1(Fila, Solucion, FilaSol),
+                            nth1(Col, FilaSol, ValorCorrecto),
+                            (   Valor =:= ValorCorrecto
+                            ->  nl, write('¡Correcto!'), nl,
+                                sleep(1.0),
+                                reemplazar(T1, Fila, Col, Valor, NuevoT1),
+                                N_Ac1 is Ac1 + 1,
+                                N_Ronda is RondaActual + 1,
+                                partida_speed(NuevoT1, T2, Solucion, TiempoInicio, TiempoLimite,
+                                            N1, N2, Err1, Err2, N_Ac1, Ac2, 2, N_Ronda)
+
+                            ;   nl, write('Incorrecto. Pierdes una vida.'), nl,
+                                sleep(0.5),
+                                explicar_jugada(T1, Fila, Col, Valor), nl,
+                                N_Err1 is Err1 - 1,
+                                N_Ronda is RondaActual + 1,
+                                sleep(1.2),
+                                partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite,
+                                            N1, N2, N_Err1, Err2, Ac1, Ac2, 2, N_Ronda)
+                            )
+                        )
                     )
                ;   Opcion == 2
                 ->  nl, write(N1), write(' abandona la partida.'), nl,
@@ -263,25 +279,42 @@ partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, 
             ;   Opcion = -1 
             ),
             (   Opcion == 1
+                ->  pedir_jugada(T2, Fila, Col, Valor),
+                    (   \+ rango_valido_9(Fila, Col, Valor)
+                    ->  nl, write('Entrada invalida.'), nl,
+                        partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite,
+                                    N1, N2, Err1, Err2, Ac1, Ac2, 2, RondaActual)
 
-                ->   pedir_jugada(T2, Fila, Col, Valor),
-                    (   rango_valido_9(Fila, Col, Valor),
-                        nth1(Fila, T2, FilaLista), nth1(Col, FilaLista, 0),
-                        nth1(Fila, Solucion, FilaSol), nth1(Col, FilaSol, Valor)
-                    ->  nl, write('¡Correcto!'), nl,
-                        sleep(1.0),
-                        reemplazar(T2, Fila, Col, Valor, NuevoT2),
-                        NAc2 is Ac2 + 1,
-                        NRonda is RondaActual + 1,
-                        partida_speed(T1, NuevoT2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, Err2, Ac1, NAc2, 1, NRonda)
-                    ;   nl, write('Error.'), nl,
-                        sleep(0.5),
-                        explicar_jugada(T2, Fila, Col, Valor), nl,
-                        sleep(1.0),
-                        NRonda is RondaActual + 1,
-                        N_Err2 is Err2 - 1,
-                        partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite, N1, N2, Err1, N_Err2, Ac1, Ac2, 1, NRonda)
+                    ;   nth1(Fila, T2, FilaLista),
+                        nth1(Col, FilaLista, CeldaActual),
+                        (   CeldaActual \= 0
+                        ->  nl, write('Esa celda ya está ocupada.'), nl,
+                            partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite,
+                                        N1, N2, Err1, Err2, Ac1, Ac2, 2, RondaActual)
+
+                        ;   nth1(Fila, Solucion, FilaSol),
+                            nth1(Col, FilaSol, ValorCorrecto),
+                            (   Valor =:= ValorCorrecto
+                            ->  nl, write('¡Correcto!'), nl,
+                                sleep(1.0),
+                                reemplazar(T2, Fila, Col, Valor, NuevoT2),
+                                N_Ac2 is Ac2 + 1,
+                                N_Ronda is RondaActual + 1,
+                                partida_speed(T1, NuevoT2, Solucion, TiempoInicio, TiempoLimite,
+                                            N1, N2, Err1, Err2, Ac1, N_Ac2, 1, N_Ronda)
+
+                            ;   nl, write('Incorrecto. Pierdes una vida.'), nl,
+                                sleep(0.5),
+                                explicar_jugada(T2, Fila, Col, Valor), nl,
+                                N_Err2 is Err2 - 1,
+                                N_Ronda is RondaActual + 1,
+                                sleep(1.2),
+                                partida_speed(T1, T2, Solucion, TiempoInicio, TiempoLimite,
+                                            N1, N2, Err1, N_Err2, Ac1, Ac2, 1, N_Ronda)
+                            )
+                        )
                     )
+
                 ;   Opcion == 2
                 ->  nl, write(N2), write(' abandona la partida.'), nl,
                     nl, write(N1), write(' gana 🏆 '), nl,
