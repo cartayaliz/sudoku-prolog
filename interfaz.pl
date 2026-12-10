@@ -52,16 +52,27 @@ menu_solitario :-
     write('3. 🚪 Salir '), nl,
     write('Elige una opción (1-3): ').
 
-pedir_jugada(_Tablero, Fila, Col, Valor) :-
-    write('Ingresa fila (1-9): '), flush_output,
+
+pedir_jugada(Tablero, Fila, Col, Valor) :-
+    length(Tablero, N),
+
+    format('Ingresa fila (1-~w): ', [N]),
+    flush_output,
     read_line_to_string(current_input, S1),
-    ( number_string(Fila, S1) -> true ; Fila = -1 ),
-    write('Ingresa columna (1-9): '), flush_output,
+
+    (number_string(Fila, S1) -> true ; Fila = -1),
+
+    format('Ingresa columna (1-~w): ', [N]),
+    flush_output,
     read_line_to_string(current_input, S2),
-    ( number_string(Col, S2) -> true ; Col = -1 ),
-    write('Ingresa valor (1-9): '), flush_output,
+
+    (number_string(Col, S2) -> true ; Col = -1),
+
+    format('Ingresa valor (1-~w): ', [N]),
+    flush_output,
     read_line_to_string(current_input, S3),
-    ( number_string(Valor, S3) -> true ; Valor = -1 ).
+
+    (number_string(Valor, S3) -> true ; Valor = -1).
 
 explicar_jugada(Tablero, Fila, Columna, Valor):-
     (   \+ fila_valida(Tablero, Fila, Valor)
@@ -100,8 +111,8 @@ menu_principal :-
     read_line_to_string(current_input, SOpcion),
     (   number_string(Opcion, SOpcion) -> true ; Opcion = -1 ),
     (   Opcion == 1 ->
-        preguntar_dificultad(Huecos, TiempoLimite), % <-- Ahora sí recibe variables
-        iniciar_juego_solitario(Huecos, TiempoLimite),        % <-- Le pasamos la dificultad
+        preguntar_tamano_solitario(Tamano, Huecos),
+        iniciar_juego_solitario(Tamano, Huecos, 0),
         menu_principal
     ;   Opcion == 2 ->
         preguntar_dificultad(Huecos, TiempoLimite),
@@ -116,6 +127,54 @@ menu_principal :-
         halt
     ;   nl, write('Opcion no valida.'), nl,
         menu_principal
+    ).
+
+% ============================================
+% SELECCIÓN DEL TAMAÑO DEL SUDOKU
+% ============================================
+
+preguntar_tamano_solitario(Tamano, Huecos) :-
+    nl,
+    write('Selecciona el tamaño del Sudoku:'), nl,
+    write('1. Sudoku 4x4'), nl,
+    write('2. Sudoku 9x9'), nl,
+    write('Opcion: '),
+    read_line_to_string(current_input, Entrada),
+
+    (   Entrada == "1"
+    ->  Tamano = 4,
+        menu_dificultad_4x4(Huecos)
+
+    ;   Entrada == "2"
+    ->  Tamano = 9,
+        preguntar_dificultad(Huecos, _)
+
+    ;   write('Opcion invalida.'), nl,
+        preguntar_tamano_solitario(Tamano, Huecos)
+    ).
+
+% Da al usuario la posiblidad de elegir entre 4x4 o 9x9 
+menu_dificultad_4x4(Huecos) :-
+    nl,
+    write('Dificultad Sudoku 4x4:'), nl,
+    write('1. Principiante '), nl,
+    write('2. Medio'), nl,
+    write('3. Dificil'), nl,
+    write('Opcion: '),
+
+    read_line_to_string(current_input, Entrada),
+
+    (   Entrada == "1"
+    ->  Huecos = 4
+
+    ;   Entrada == "2"
+    ->  Huecos = 6
+
+    ;   Entrada == "3"
+    ->  Huecos = 8
+
+    ;   write('Opcion invalida.'), nl,
+        menu_dificultad_4x4(Huecos)
     ).
 
 % Pregunta al usuario si quiere elegir dificultad
