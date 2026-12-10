@@ -85,7 +85,8 @@ hay_ceros(Tablero) :-
 
 buscar_celda_vacia(Tablero, Fila, Col) :-
     nth1(Fila, Tablero, FilaLista),
-    nth1(Col, FilaLista, 0).
+    nth1(Col, FilaLista, 0),
+    !.
 
 reemplazar_en_fila([_|Cola], 1, Valor, [Valor|Cola]).
 reemplazar_en_fila([Cabeza|Cola], Col, Valor, [Cabeza|NuevaCola]) :-
@@ -116,10 +117,11 @@ resolver_puro(Tablero, TableroResuelto) :-
     resolver_puro_aux(Tablero, TableroResuelto).
 
 resolver_puro_aux(Tablero, Tablero) :-
-    \+ hay_ceros(Tablero).
+    \+ buscar_celda_vacia(Tablero, _, _),
+    tablero_valido(Tablero),
+    !.
 
 resolver_puro_aux(Tablero, TableroResuelto) :-
-    hay_ceros(Tablero),
     buscar_celda_vacia(Tablero, Fila, Col),
     between(1, 4, Valor),
     jugada_valida(Tablero, Fila, Col, Valor),
