@@ -41,9 +41,9 @@ partida(T1, T2, TableroSolucion, TiempoInicio, N1, N2, Err1, Err2, Turno):-
     ;   \+ hay_ceros(T2)
     -> nl, write('¡Felicidades!'), write(N2), write(' has resuelto el Sudoku y ganas la partida.'), nl
     ;   Err1 =< 0
-    ->  nl, write(N1), write(' se quedó sin vidas. ¡Gana'), write(N2), write('!'), nl
+    ->  nl, write(N1), write(' se quedó sin vidas. ¡Gana '), write(N2), write('!'), nl
     ;   Err2 =< 0
-    ->  nl, write(N2), write(' se quedó sin vidas. ¡Gana'), write(N1), write('!'), nl
+    ->  nl, write(N2), write(' se quedó sin vidas. ¡Gana '), write(N1), write('!'), nl
     
     % Turno del Jugador 1
     ;   Turno == 1
