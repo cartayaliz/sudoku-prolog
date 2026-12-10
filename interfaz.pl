@@ -153,13 +153,14 @@ preguntar_tamano_solitario(Tamano, Huecos) :-
         preguntar_tamano_solitario(Tamano, Huecos)
     ).
 
-% Da al usuario la posiblidad de elegir entre 4x4 o 9x9 
+% Da al usuario la posibilidad de elegir la dificultad del Sudoku 4x4
 menu_dificultad_4x4(Huecos) :-
     nl,
     write('Dificultad Sudoku 4x4:'), nl,
-    write('1. Principiante '), nl,
+    write('1. Principiante'), nl,
     write('2. Medio'), nl,
     write('3. Dificil'), nl,
+    write('4. 🚪 Salir'), nl,
     write('Opcion: '),
 
     read_line_to_string(current_input, Entrada),
@@ -172,6 +173,10 @@ menu_dificultad_4x4(Huecos) :-
 
     ;   Entrada == "3"
     ->  Huecos = 8
+
+    ;   Entrada == "4"
+    ->  menu_principal,
+        !
 
     ;   write('Opcion invalida.'), nl,
         menu_dificultad_4x4(Huecos)
@@ -206,7 +211,8 @@ menu_dificultad(Huecos, TiempoLimite):-
     ;   Opcion == 3 -> 
         Huecos = 45, TiempoLimite = 480 
     ;   Opcion == 4 ->  
-        Huecos = 0, TiempoLimite = 360
+        menu_principal,
+        !
     ;   nl, write('Opcion no valida.'), nl,
         menu_dificultad(Huecos, TiempoLimite)
     ).
