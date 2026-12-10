@@ -67,8 +67,17 @@ Aunque las tres modalidades utilizan las reglas del Sudoku, cada una ofrece una 
 - **Vidas:** 3 por jugador.
 - **Turnos:** alternos; el primer turno corresponde al jugador 1.
 - **Puntuación:** se contabilizan los aciertos de cada participante.
-- **Tiempo:** la partida tiene un límite de tiempo establecido según la configuración. El tiempo se comprueba al finalizar una ronda completa, después de que ambos jugadores hayan realizado su turno.
-- **Objetivo:** conseguir más aciertos que el rival antes de que termine el tiempo. Si ambos tienen la misma cantidad de aciertos al finalizar, la partida termina en empate.
+- **Tiempo:** la partida tiene un límite de tiempo establecido según la configuración. Cuando el temporizador llega a cero, se permite terminar la ronda en curso, de modo que ambos jugadores completen su turno.
+- **Objetivo:** conseguir más aciertos que el rival antes de finalizar la partida.
+
+**Finalización de la partida:**
+
+Una vez completada la ronda en curso después de agotarse el tiempo:
+
+- Se contabilizan los aciertos de cada jugador.
+- Gana quien haya conseguido más aciertos.
+- Si ambos tienen la misma cantidad de aciertos, se declara un empate.
+- Se muestra el resultado final y se regresa al menú principal.
 
 ### 🚀 Cómo Ejecutar el Proyecto
 

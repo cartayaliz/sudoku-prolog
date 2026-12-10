@@ -85,7 +85,8 @@ hay_ceros(Tablero) :-
 
 buscar_celda_vacia(Tablero, Fila, Col) :-
     nth1(Fila, Tablero, FilaLista),
-    nth1(Col, FilaLista, 0).
+    nth1(Col, FilaLista, 0),
+    !.
 
 reemplazar_en_fila([_|Cola], 1, Valor, [Valor|Cola]).
 reemplazar_en_fila([Cabeza|Cola], Col, Valor, [Cabeza|NuevaCola]) :-
@@ -116,10 +117,11 @@ resolver_puro(Tablero, TableroResuelto) :-
     resolver_puro_aux(Tablero, TableroResuelto).
 
 resolver_puro_aux(Tablero, Tablero) :-
-    \+ hay_ceros(Tablero).
+    \+ buscar_celda_vacia(Tablero, _, _),
+    tablero_valido(Tablero),
+    !.
 
 resolver_puro_aux(Tablero, TableroResuelto) :-
-    hay_ceros(Tablero),
     buscar_celda_vacia(Tablero, Fila, Col),
     between(1, 4, Valor),
     jugada_valida(Tablero, Fila, Col, Valor),
@@ -207,6 +209,7 @@ aplicar_pista(Tablero, NuevoTablero) :-
     Lista = [Valor],                         % Extraemos el valor 
     reemplazar(Tablero, Fila, Col, Valor, NuevoTablero).
 
+% predicado implementado y probado, pero actualmente no integrado en la interfaz ni utilizado por otro modulo.
 auto_completar(Tablero, TableroFinal) :-
     (   aplicar_pista(Tablero, NuevoTablero)  % Si encuentra una pista
     ->  auto_completar(NuevoTablero, TableroFinal) % sigue buscando
@@ -363,19 +366,31 @@ hacer_cero(T, [F-C|Resto], R) :-
     hacer_cero(T1, Resto, R).
 
 % Oculta un número específico de celdas de forma aleatoria
+
 ocultar_celdas(Tablero, CantidadAOcultar, TableroJugable):-
+    % Comprobar que la cantidad sea un entero no negativo
+    integer(CantidadAOcultar),
+    CantidadAOcultar >= 0,
+
     % Obtener todas las coordenadas de celdas con números
     findall(F-C, (nth1(F, Tablero, Fila), nth1(C, Fila, V), V \= 0), Celdas),
+
     % Barajar esas coordenadas al azar
     random_permutation(Celdas, CeldasBarajadas),
+
     % Calcular el total de celdas barajadas
     length(CeldasBarajadas, Total),
-    (   CantidadAOcultar > Total 
-    -> N is Total 
-    ; N is CantidadAOcultar ),
+
+    (   CantidadAOcultar > Total
+    ->  N is Total
+    ;   N is CantidadAOcultar
+    ),
+
     tomar_primeras(N, CeldasBarajadas, CeldasAOcultar),
+
     % Reemplazar esas celdas por 0
     hacer_cero(Tablero, CeldasAOcultar, TableroJugable).
+
 
 % Genera un Sudoku jugable (con huecos) y su solución
 generar_sudoku(CantidadAOcultar, TableroJugable, Solucion) :-
